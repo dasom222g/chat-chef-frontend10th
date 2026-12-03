@@ -3,9 +3,12 @@ import PrevButton from "../components/PrevButton";
 import InfoInput from "../components/InfoInput";
 import AddButton from "../components/AddButton";
 import Button from "../components/Button";
+// import RankAI from "../components/RankAI";
+import { useNavigate } from "react-router-dom";
 
 const Info = () => {
   // logic
+  const history = useNavigate();
 
   // TODO: set함수 추가하기
   const [ingredientList] = useState([]); // 사용자가 입력할 재료 목록
@@ -15,7 +18,8 @@ const Info = () => {
   };
 
   const handleNext = () => {
-    console.log("chat페이지로 이동");
+    // 미션: chat페이지로 이동되게 구현하기
+    history("/chat");
   };
 
   // view
@@ -33,6 +37,8 @@ const Info = () => {
           </h1>
         </div>
         {/* // TODO:Title 컴포넌트 */}
+
+        {/* <RankAI /> */}
 
         {/* START:form 영역 */}
         <div className="mt-20 overflow-auto">
