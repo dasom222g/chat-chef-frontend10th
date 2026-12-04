@@ -5,12 +5,13 @@ import { MoonLoader } from "react-spinners";
 
 const Chat = ({ ingredientList }) => {
   // logic
+  const endpoint = process.env.REACT_APP_SERVER_ADDRESS;
 
   const [value, setValue] = useState("");
 
   // TODO: set함수 추가하기
   const [messages] = useState([]); // chatGPT와 사용자의 대화 메시지 배열
-  const [isInfoLoading] = useState(false); // 최초 정보 요청시 로딩
+  const [isInfoLoading, setIsInfoLoading] = useState(true); // 최초 정보 요청시 로딩
   const [isMessageLoading] = useState(true); // 사용자와 메시지 주고 받을때 로딩
   const hadleChange = (event) => {
     const { value } = event.target;
@@ -23,9 +24,33 @@ const Chat = ({ ingredientList }) => {
     console.log("메시지 보내기");
   };
 
+  const sendInfo = async (data) => {
+    setIsInfoLoading(true);
+    try {
+      // 백엔드에 API 요청
+      const response = await fetch(`${endpoint}/recipe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ingredientList: data,
+        }),
+      });
+
+      // JSON -> 데이터형태인 객체로 변환
+      const result = await response.json();
+      console.log("🚀 ~result:", result.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsInfoLoading(false);
+    }
+  };
+
   useEffect(() => {
     // 페이지 진입했을때 딱 한번 실행
     console.log("ingredientList", ingredientList);
+    // /recipe API 호출 (초기 세팅)
+    sendInfo(ingredientList);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
