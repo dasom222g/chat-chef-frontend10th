@@ -10,18 +10,62 @@ const Chat = ({ ingredientList }) => {
   const [value, setValue] = useState("");
 
   // TODO: set함수 추가하기
-  const [messages] = useState([]); // chatGPT와 사용자의 대화 메시지 배열
+  const [messages, setMessages] = useState([]); // chatGPT와 사용자의 대화 메시지 배열
+
+  const [infoMessages, setInfoMessages] = useState([]); // 초기 메시지 배열 (system, user)
+
   const [isInfoLoading, setIsInfoLoading] = useState(true); // 최초 정보 요청시 로딩
-  const [isMessageLoading] = useState(true); // 사용자와 메시지 주고 받을때 로딩
+  const [isMessageLoading, setIsMessageLoading] = useState(false); // 사용자와 메시지 주고 받을때 로딩
+
   const hadleChange = (event) => {
     const { value } = event.target;
-    console.log("value==>", value);
     setValue(value);
+  };
+
+  const sendMessage = async (userMessage) => {
+    setIsMessageLoading(true);
+    try {
+      const response = await fetch(`${endpoint}/message`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userMessage,
+          messages: [...infoMessages, ...messages],
+        }),
+      });
+
+      const result = await response.json();
+
+      // chatGPT의 답변 추가
+      const { role, content } = result.data;
+      const assistantMessage = { role, content };
+      setMessages((prev) => [...prev, assistantMessage]);
+
+      console.log("🚀 ~ sendMessage ~ result:", result);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      // try 혹은 error 구문 실행후 실행되는 곳
+      setIsMessageLoading(false);
+    }
   };
 
   const hadleSubmit = (event) => {
     event.preventDefault();
-    console.log("메시지 보내기");
+
+    const userMessage = {
+      role: "user",
+      content: value.trim(),
+    };
+
+    // 유저 메시지 추가 UI업데이트
+    setMessages((prev) => [...messages, userMessage]);
+
+    // /message API호출
+    sendMessage(userMessage);
+
+    // input 초기화
+    setValue("");
   };
 
   const sendInfo = async (data) => {
@@ -38,6 +82,20 @@ const Chat = ({ ingredientList }) => {
 
       // JSON -> 데이터형태인 객체로 변환
       const result = await response.json();
+
+      // 마지막 요소(assistant)가 제거된 배열
+      const removeLastDataList = result.data.filter(
+        (_, index, array) => array.length - 1 !== index,
+      );
+
+      // 초기 메시지 배열에 저장
+      setInfoMessages(removeLastDataList);
+
+      // 첫 assistant답변 UI추가
+      const { role, content } = result.data[result.data.length - 1];
+
+      setMessages((prev) => [...prev, { role, content }]);
+
       console.log("🚀 ~result:", result.data);
     } catch (error) {
       console.error(error);
